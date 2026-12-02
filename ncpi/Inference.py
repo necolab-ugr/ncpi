@@ -827,7 +827,7 @@ class Inference:
             train_params: dict | None = None,
             result_dir: str = "data",
             scaler=None,
-            scaler_per_fold: bool = False,
+            scaler_per_fold: bool = True,
             seed: int = 0,
             sklearn_verbose: int | None = None,
             sbi_eval_sampling_kwargs: dict | None = None,
@@ -859,11 +859,11 @@ class Inference:
         scaler : bool, transformer or None
             If ``True``, a ``StandardScaler`` is used; if a transformer, it is used
             to scale features before training; if ``None``/``False``, no scaling.
-        scaler_per_fold : bool, default=False
+        scaler_per_fold : bool, default=True
             Only used when ``param_grid`` and ``scaler`` are provided.
-            If ``False`` (default), the scaler is fitted once on all data before
-            cross-validation (previous behavior, compatible with existing models).
-            If ``True``, a fresh scaler is fitted on each fold's training rows only,
+            If ``False``, the scaler is fitted once on all data before
+            cross-validation.
+            If ``True`` (default), a fresh scaler is fitted on each fold's training rows only,
             so validation rows do not leak into the scaling statistics; ``scaler.pkl``
             then stores a list of scalers aligned with the saved fold models.
         seed : int
@@ -939,9 +939,6 @@ class Inference:
             scaler_template = scaler
 
         per_fold = bool(scaler_per_fold) and param_grid is not None and scaler_template is not None
-        if scaler_per_fold and not per_fold:
-            print("scaler_per_fold=True ignored: requires both param_grid and scaler.")
-
         fitted_scaler = None
         fold_scaler_template = None
         if per_fold:
