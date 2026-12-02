@@ -434,7 +434,8 @@
                     </div>
                     <div class="md:col-span-2">
                         <label id="training-scaler-per-fold-label" class="inline-flex items-center gap-2">
-                            <input id="training-scaler-per-fold" class="rounded border-slate-300 text-primary focus:ring-primary" type="checkbox" name="training_scaler_per_fold" value="1" disabled />
+                            <input id="training-scaler-per-fold" class="rounded border-slate-300 text-primary focus:ring-primary" type="checkbox" name="training_scaler_per_fold" value="1" checked disabled />
+                            <input type="hidden" name="training_scaler_per_fold" value="0" />
                             <span class="text-sm text-slate-700 dark:text-slate-300">Fit scaler per CV fold</span>
                         </label>
                         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Requires Use scaler. Fits one scaler per fold on its training rows only.</p>
@@ -1306,7 +1307,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!scalerPerFoldBox || !useScalerBox) return;
         const enabled = useScalerBox.checked;
         scalerPerFoldBox.disabled = !enabled;
-        if (!enabled) scalerPerFoldBox.checked = false;
         if (scalerPerFoldLabel) scalerPerFoldLabel.classList.toggle("opacity-50", !enabled);
     };
     if (useScalerBox) {

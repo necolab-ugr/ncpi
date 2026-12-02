@@ -5022,7 +5022,7 @@ def inference_training_computation(job_id, job_status, params, temp_uploaded_fil
 
         use_scaler = _parse_bool_param(params, "training_use_scaler", default=False)
         scaler_per_fold = use_scaler and strategy_mode == "param_grid" and _parse_bool_param(
-            params, "training_scaler_per_fold", default=False
+            params, "training_scaler_per_fold", default=True
         )
         scaler_type = (_get_param(params, "training_scaler_type", "StandardScaler") or "StandardScaler").strip()
         seed = _parse_int_param(params, "training_seed", default=0)
