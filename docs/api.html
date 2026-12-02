@@ -434,7 +434,7 @@
 </div>
 </li>
 <li>
-<code>Inference.train(param_grid=None, *, n_splits=10, n_repeats=10, train_params=None, result_dir='data', scaler=None, seed=0, sklearn_verbose=None, sbi_eval_sampling_kwargs=None)</code>:
+<code>Inference.train(param_grid=None, *, n_splits=10, n_repeats=10, train_params=None, result_dir='data', scaler=None, scaler_per_fold=True, seed=0, sklearn_verbose=None, sbi_eval_sampling_kwargs=None)</code>:
               <a class="link" href="https://github.com/necolab-ugr/ncpi/blob/main/ncpi/Inference.py#L789">source</a><br/>
               Train a model (single-fit or repeated CV search) and persist artifacts.<br/>
 <div class="api-params-block">
@@ -445,6 +445,7 @@
 <li><code>train_params</code> extra SBI train args <span class="api-param-type">type: dict | None</span></li>
 <li><code>result_dir</code> artifact output folder <span class="api-param-type">type: str | PathLike</span></li>
 <li><code>scaler</code> transformer or bool flag <span class="api-param-type">type: bool | object</span></li>
+<li><code>scaler_per_fold</code> (default <code>True</code>) applies when both <code>param_grid</code> and a scaler are supplied. Each fold fits its own scaler on training rows only, preventing validation data from influencing scaling. <code>scaler.pkl</code> stores a list aligned with the saved fold models. Set to <code>False</code> for the previous behavior: a single scaler fitted on all rows before CV, including validation rows. Without CV, the scaler is fitted once on all training data; without a scaler, no scaling is performed. <span class="api-param-type">type: bool</span></li>
 <li><code>seed</code> reproducibility seed <span class="api-param-type">type: int</span></li>
 <li><code>sklearn_verbose</code> default estimator verbosity <span class="api-param-type">type: int | bool | None</span></li>
 <li><code>sbi_eval_sampling_kwargs</code> posterior-sampling kwargs used for SBI CV scoring. <span class="api-param-type">type: dict | None</span></li>
@@ -460,7 +461,7 @@
 <ul class="api-params-list">
 <li><code>features</code> input feature rows <span class="api-param-type">type: array-like</span></li>
 <li><code>result_dir</code> artifact location <span class="api-param-type">type: str | PathLike</span></li>
-<li><code>scaler</code> whether to apply saved scaler <span class="api-param-type">type: bool | object</span></li>
+<li><code>scaler</code> whether to load and apply <code>scaler.pkl</code>. Both older single-scaler artifacts and lists of per-fold scalers are supported. Enable this when the model was trained with scaling. <span class="api-param-type">type: bool</span></li>
 <li><code>n_jobs</code>/<code>chunksize</code>/<code>start_method</code> sklearn parallelism settings <span class="api-param-type">type: int | None</span></li>
 <li><code>sbi_eval_sampling_kwargs</code> posterior sampling controls. <span class="api-param-type">type: dict | None</span></li>
 </ul>
