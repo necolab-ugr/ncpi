@@ -1055,7 +1055,29 @@ def _rf_cv_train(result_dir, *, scaler_per_fold, n=64, seed=21):
     return inf, X, saved_scaler, saved_model
 
 
-def test_cv_scaler_default_fits_on_all_rows(tmp_result_dir):
+@pytest.mark.parametrize("n_splits,n_repeats", [(2, 1), (3, 2), (4, 3)])
+def test_cv_default_saves_one_scaler_per_fold(tmp_result_dir, n_splits, n_repeats):
+    X, Y = _make_linear_data(n=24, d=3, theta_dim=1, seed=21)
+    inf = Inference("Ridge", hyperparams={"alpha": 1.0})
+    inf.add_simulation_data(X, Y)
+    inf.train(
+        param_grid=[{"alpha": 1.0}],
+        n_splits=n_splits,
+        n_repeats=n_repeats,
+        result_dir=tmp_result_dir,
+        scaler=True,
+        seed=0,
+    )
+    with open(os.path.join(tmp_result_dir, "scaler.pkl"), "rb") as f:
+        scalers = pickle.load(f)
+    with open(os.path.join(tmp_result_dir, "model.pkl"), "rb") as f:
+        models = pickle.load(f)
+    assert isinstance(scalers, list)
+    assert len(scalers) == len(models) == n_splits * n_repeats
+    assert all(int(s.n_samples_seen_) == 24 - 24 // n_splits for s in scalers)
+
+
+def test_cv_scaler_explicit_false_fits_on_all_rows(tmp_result_dir):
     _, _, saved_scaler, saved_model = _rf_cv_train(tmp_result_dir, scaler_per_fold=False)
     assert not isinstance(saved_scaler, list)
     assert int(saved_scaler.n_samples_seen_) == 64
