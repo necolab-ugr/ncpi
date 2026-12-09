@@ -134,15 +134,17 @@ simulation and inverse parameter inference from electrophysiological signals. It
 connects single-cell neural network simulation, biophysical field-potential
 computation, extraction of neurophysiologically relevant features, inverse
 modeling, empirical-data parsing, and statistical analysis within a consistent
-Python API and an accessible graphical interface \autoref{fig:webui}. By
+Python API and an accessible graphical interface (\autoref{fig:webui}). By
 integrating these components into a single workflow, `ncpi` lowers the technical
 barrier for researchers interested in testing whether candidate
 electrophysiological biomarkers reflect specific neural circuit parameters, while
 preserving access to established backend libraries for users who require
 methodological control.
 
-![Overview of the graphical interface dashboard, showing the different modules
-that can be configured.\label{fig:webui}](../img/webui.svg){ width=90% }
+![Overview of the graphical interface dashboard. Simulated data are produced
+in the Simulation and Field Potential modules, while empirical recordings are
+parsed with `EphysDatasetParser` and loaded in the Features module. Both paths
+then share the Inference and Analysis modules.\label{fig:webui}](../img/webui.svg){ width=90% }
 
 The toolbox is intended for computational neuroscientists, experimental
 neuroscientists, clinical neurophysiology researchers, and students seeking to
@@ -274,8 +276,21 @@ modality or geometry may also require new forward projections and training signa
 `ncpi` facilitates these adaptations through its modular simulation, forward-modeling,
 feature-extraction, and inference components.
 
-The `EphysDatasetParser` is a major addition in the current release. It supports heterogeneous
-electrophysiological datasets, including common scientific file formats (MATLAB, NumPy,
+Empirical recordings enter the workflow alongside the simulation stages rather than
+replacing them. In a typical application, simulated activity is passed through `Simulation`,
+`FieldPotential` and `Features` to build a training set for an inverse model in `Inference`.
+Empirical recordings follow a parallel path: they are standardized by `EphysDatasetParser`,
+the same features are computed on them with `Features`, and the trained inverse model is
+applied to infer circuit parameters, which can then be compared across groups or conditions
+with `Analysis`. The aim is therefore not to compare empirical and synthetic signals directly,
+but to use models trained on simulations to interpret empirical data. The parser can also be
+used without simulations, for example to compute features or run statistical analyses on
+empirical datasets alone.
+
+Empirical datasets differ widely in file format, folder structure and metadata, while inverse
+models require features computed on the same signal representation used during training. The
+`EphysDatasetParser`, a major addition in the current release, addresses this by supporting
+heterogeneous electrophysiological datasets, including common scientific file formats (MATLAB, NumPy,
 JSON, NWB, and EDF), MNE-compatible recordings, and structured data objects such as arrays,
 dictionaries, and pandas data frames. These inputs are converted into a standardized tabular
 representation containing information about subjects, experimental conditions, recording
@@ -292,7 +307,10 @@ and analysis modules. These modules support loading precomputed outputs or
 empirical datasets, running predefined and custom simulation workflows, computing
 proxy and kernel-based field-potential outputs, projecting current dipole moments
 to EEG/MEG sensors, extracting features, training inverse models, computing
-predictions, and plotting results. The interface is intentionally simple, with
+predictions, and plotting results. Simulated data are generated or loaded in the
+simulation and field-potential modules, whereas empirical recordings are loaded
+and parsed directly in the feature module, from which they share the inference
+and analysis stages with simulated data. The interface is intentionally simple, with
 guided pages for each stage of the pipeline, and can be run locally or on a
 remote server through SSH tunneling. This supports its use on workstations and
 high-performance computing infrastructures. At the same time, the `WebUI` is
