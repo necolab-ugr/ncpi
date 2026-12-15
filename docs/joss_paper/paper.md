@@ -18,12 +18,12 @@ tags:
   - MEG
   - EEG
 authors:
-  - name: Laura Torres Soria
-    orcid: 0009-0005-7827-3601
-    equal-contrib: true
-    affiliation: 1
   - name: Alejandro Orozco Valero
     orcid: 0009-0000-1121-8273
+    equal-contrib: true
+    affiliation: 1
+  - name: Laura Torres Soria
+    orcid: 0009-0005-7827-3601
     equal-contrib: true
     affiliation: 1
   - name: Marta Cárdenas Sánchez
